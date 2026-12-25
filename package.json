@@ -1,0 +1,26 @@
+{
+  "name": "freeplay",
+  "productName": "Freeplay",
+  "version": "1.0.0",
+  "description": "A game launcher that finds every game on your PC and puts them in one library.",
+  "main": "src/main/main.js",
+  "author": "Freeplay contributors",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/scanner.test.js",
+    "dist": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.freeplay.launcher",
+    "productName": "Freeplay",
+    "files": ["src/**/*", "package.json"],
+    "directories": { "output": "dist" },
+    "win": { "target": ["nsis", "portable"] },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true }
+  }
+}

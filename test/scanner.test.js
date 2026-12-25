@@ -1,0 +1,15 @@
+const fs = require("fs"), os = require("os"), path = require("path"), assert = require("assert");
+const t = fs.mkdtempSync(path.join(os.tmpdir(), "fp-"));
+process.env.ProgramData = path.join(t, "pd");
+const m = path.join(t, "pd", "Epic", "EpicGamesLauncher", "Data", "Manifests"); fs.mkdirSync(m, { recursive: true });
+const g = path.join(t, "epicgame"); fs.mkdirSync(g); fs.writeFileSync(path.join(g, "Game.exe"), "x");
+fs.writeFileSync(path.join(m, "a.item"), JSON.stringify({ DisplayName: "Epic Test", InstallLocation: g, LaunchExecutable: "Game.exe", AppCategories: ["public", "games"] }));
+fs.writeFileSync(path.join(m, "b.item"), JSON.stringify({ DisplayName: "Not A Game", InstallLocation: g, LaunchExecutable: "Game.exe", AppCategories: ["applications"] }));
+const s = require("../src/main/scanner");
+assert.deepStrictEqual(s.epic().map(x => x.name), ["Epic Test"]);
+const bin = path.join(t, "Games", "Cool Game", "bin"); fs.mkdirSync(bin, { recursive: true });
+fs.writeFileSync(path.join(bin, "cool.exe"), "xxxx"); fs.writeFileSync(path.join(bin, "unins000.exe"), "xxxxxxxxxxxx");
+const r = s.scanFolder(path.join(t, "Games"), "Custom folder");
+assert.strictEqual(r.length, 1); assert.ok(r[0].target.endsWith("cool.exe"));
+assert.deepStrictEqual(s.parseAcf('"AppState"\n{\n\t"appid"\t\t"123"\n\t"name"\t\t"Test Game"\n\t"StateFlags"\t\t"4"\n}'), { id: "123", name: "Test Game", flags: 4 });
+console.log("scanner tests passed");

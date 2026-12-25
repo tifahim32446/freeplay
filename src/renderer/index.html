@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'none'">
+<title>Freeplay – Game Launcher</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=Space+Grotesk:wght@400;600;700&family=Playfair+Display:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#060a14;--deep:#0d1630;--blue:#4b86ff;--green:#5fd13a;--text:#eef2ff;--mute:#8e9ac0;--h1:220;--h2:260;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{background:var(--ink);color:var(--text);font-family:Sora,system-ui,sans-serif;overflow:hidden}
+#bg{position:fixed;inset:0;background:radial-gradient(120% 90% at 70% 0%,hsl(var(--h1) 70% 38%/.75),transparent 60%),radial-gradient(90% 80% at 0% 100%,hsl(var(--h2) 60% 30%/.6),transparent 60%),linear-gradient(180deg,var(--deep),var(--ink));transition:background .5s}
+.app{position:relative;height:100%;display:flex;flex-direction:column;padding:22px 5vw 18px}
+header{display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+.logo{font-weight:700;font-size:20px;letter-spacing:.02em}
+.logo i{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--green);margin-right:8px}
+nav{display:flex;gap:6px}
+nav button,.chip{background:none;border:0;color:var(--mute);font:inherit;font-size:15px;padding:8px 16px;border-radius:99px;cursor:pointer}
+nav button.on{color:var(--text);background:rgba(255,255,255,.12)}
+nav button:hover,.chip:hover{color:var(--text)}
+.sp{flex:1}
+.scan{background:rgba(255,255,255,.1);color:var(--text);border:1px solid rgba(255,255,255,.18);font:inherit;font-size:14px;padding:9px 18px;border-radius:99px;cursor:pointer}
+.scan:hover{background:rgba(255,255,255,.18)}
+.scan:focus-visible,button:focus-visible,.card:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.chips{display:flex;gap:4px;margin-top:14px;flex-wrap:wrap}
+.chip{font-size:13px;padding:5px 12px;border:1px solid rgba(255,255,255,.12)}
+.chip.on{color:var(--ink);background:var(--text);border-color:var(--text)}
+.hero{flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:20px 0;min-height:0}
+.hero h1{font-size:clamp(34px,6vw,68px);font-weight:700;line-height:1.02;max-width:14ch}
+.meta{color:var(--mute);margin:12px 0 22px;font-size:15px}
+.acts{display:flex;gap:12px}
+.play{background:var(--green);color:#06140a;border:0;font:inherit;font-weight:700;font-size:17px;padding:14px 38px;border-radius:10px;cursor:pointer}
+.play:hover{filter:brightness(1.1)}
+.fav{background:rgba(255,255,255,.12);color:var(--text);border:0;font:inherit;font-size:15px;padding:14px 22px;border-radius:10px;cursor:pointer}
+.row{display:flex;gap:16px;overflow-x:auto;padding:22px 6px 26px;scrollbar-width:none;align-items:center;min-height:250px}
+.row::-webkit-scrollbar{display:none}
+.card{flex:0 0 auto;width:150px;height:200px;border-radius:16px;position:relative;overflow:hidden;cursor:pointer;border:0;color:var(--text);font:inherit;text-align:left;padding:14px;display:flex;flex-direction:column;justify-content:flex-end;transition:transform .2s,width .2s,height .2s,box-shadow .2s;background:linear-gradient(160deg,hsl(var(--a) 70% 48%),hsl(var(--b) 65% 18%))}
+.card.f{width:190px;height:250px;box-shadow:0 0 0 3px #fff,0 18px 40px rgba(0,0,0,.55)}
+.card b{font-size:16px;line-height:1.15}
+.card small{color:rgba(255,255,255,.75);font-size:12px;margin-top:4px}
+.card .star{position:absolute;top:10px;right:12px;color:#ffd35a}
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px}
+.empty h2{font-size:30px}
+.empty p{color:var(--mute);max-width:46ch;line-height:1.5}
+.hint{color:var(--mute);font-size:13px;display:flex;gap:22px;justify-content:center}
+.hint kbd{background:rgba(255,255,255,.14);border-radius:6px;padding:2px 8px;margin-right:6px;font:inherit;color:var(--text)}
+.ov{position:fixed;inset:0;background:rgba(4,7,16,.88);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;flex-direction:column;gap:18px;padding:24px;text-align:center;z-index:5}
+.ov.on{display:flex}
+.ov h2{font-size:26px}
+.bar{width:min(440px,80vw);height:8px;border-radius:9px;background:rgba(255,255,255,.14);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--green));transition:width .35s}
+.log{color:var(--mute);font-size:14px;min-height:20px}
+.found{color:var(--text);font-size:14px}
+@media(max-width:640px){.hint{display:none}.card{width:120px;height:170px}.card.f{width:150px;height:210px}}
+body{font-family:var(--font,Sora),system-ui,sans-serif}
+body.t-midnight #bg{background:linear-gradient(180deg,#0b1220,#04060c)}
+body.t-aurora #bg{background:radial-gradient(100% 80% at 80% 0%,#1fb98a88,transparent 60%),radial-gradient(90% 80% at 0% 100%,#6a3df088,transparent 60%),#050a12}
+body.t-sunset #bg{background:radial-gradient(100% 80% at 70% 0%,#ff6b4a88,transparent 60%),radial-gradient(90% 80% at 0% 100%,#8a2be288,transparent 60%),#0d0714}
+body.t-forest #bg{background:radial-gradient(100% 80% at 70% 0%,#2e9e4f77,transparent 60%),linear-gradient(180deg,#0a1a12,#040a07)}
+.avatar{width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.4);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.panel{background:#0f1830;border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:26px;width:min(520px,100%);max-height:92vh;overflow:auto;text-align:left;display:flex;flex-direction:column;gap:12px}
+.panel h2{font-size:22px}
+.panel label,.lbl{display:flex;flex-direction:column;gap:6px;color:var(--mute);font-size:13px;margin-top:4px}
+.panel input,.panel select{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:var(--text);font:inherit;font-size:15px;padding:10px 12px;border-radius:10px}
+.panel select option{color:#000}
+.note{color:var(--mute);font-size:13px;line-height:1.45}
+.sw,.opts,.pvs{display:flex;flex-wrap:wrap;gap:8px}
+.sw button{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+.sw button.on{border-color:#fff}
+.opts button,.pv{background:rgba(255,255,255,.08);color:var(--text);border:1px solid rgba(255,255,255,.18);font:inherit;font-size:14px;padding:8px 14px;border-radius:10px;cursor:pointer}
+.opts button.on,.pv.on{background:var(--text);color:var(--ink)}
+.lnk{background:none;border:0;color:var(--blue);font:inherit;cursor:pointer;text-decoration:underline}
+.stats{flex:1;overflow:auto;padding:18px 0;display:flex;flex-direction:column;gap:24px}
+.kp{display:flex;gap:14px;flex-wrap:wrap}
+.kp div{background:rgba(255,255,255,.08);border-radius:14px;padding:14px 20px;min-width:130px;max-width:240px}
+.kp b{display:block;font-size:26px}
+.kp span{color:var(--mute);font-size:13px}
+.stats h3{font-size:16px;margin-bottom:12px}
+.br{display:grid;grid-template-columns:minmax(90px,170px) 1fr 64px;gap:12px;align-items:center;font-size:14px;margin-bottom:9px}
+.br div{height:10px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden}
+.br i{display:block;height:100%;border-radius:9px}
+.br em{color:var(--mute);font-style:normal;text-align:right}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px}
+.logo{display:flex;align-items:center;gap:12px;font-family:'Space Grotesk',Sora,sans-serif;font-size:28px;font-weight:300;letter-spacing:.16em}
+.wm{text-shadow:0 0 22px rgba(120,160,255,.45)}
+.wm b{font-weight:700;background:linear-gradient(90deg,#8ab6ff,#5fd13a);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.orb{width:24px;height:24px;border-radius:50%;background:conic-gradient(from 200deg,#4b86ff,#5fd13a,#4b86ff);box-shadow:0 0 20px #4b86ff99;position:relative;flex:none}
+.orb::after{content:"";position:absolute;inset:6px;border-radius:50%;background:var(--ink)}
+body.t-custom #bg{background:linear-gradient(rgba(4,7,16,.5),rgba(4,7,16,.82)),var(--bgimg) center/cover,#050a12}
+.fr{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.fr div{flex:1;display:flex;flex-direction:column}
+.fr small{color:var(--mute);font-size:13px}
+.fa{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex:none}
+.code{display:flex;align-items:center;gap:14px;font-size:20px;letter-spacing:.12em}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div class="app">
+  <header>
+    <div class="logo" aria-label="Freeplay"><span class="orb"></span><span class="wm">free<b>play</b></span></div>
+    <nav id="tabs"></nav>
+    <div class="sp"></div>
+    <button class="scan" id="fBtn">Friends</button>
+    <button class="scan" id="addBtn">Add game</button>
+    <button class="scan" id="scanBtn">Scan this PC</button>
+    <button class="avatar" id="prof" aria-label="Profile and settings">P</button>
+  </header>
+  <div class="chips" id="chips"></div>
+  <main id="main" style="display:flex;flex-direction:column;flex:1;min-height:0"></main>
+  <div class="hint"><span><kbd>←</kbd><kbd>→</kbd>Browse</span><span><kbd>Enter</kbd>Play</span><span><kbd>F</kbd>Favorite</span><span><kbd>S</kbd>Scan</span></div>
+</div>
+<div class="ov" id="ov"></div>
+<div class="ov" id="st"></div>
+<input type="file" id="fi" accept="image/*" hidden>
+<script>
+var lib=[],fav={},recent=[],launches={},tab="All",filt="All",foc=0;
+var $=function(i){return document.getElementById(i)};
+function list(){var l=lib.slice();
+ if(tab=="Recent")l=recent.map(function(n){return lib.find(function(g){return g[0]==n})}).filter(Boolean);
+ if(tab=="Favorites")l=l.filter(function(g){return fav[g[0]]});
+ if(filt!="All")l=l.filter(function(g){return g[1]==filt});return l}
+function render(){
+ var tabs=["All","Recent","Favorites","Stats"];
+ $("tabs").innerHTML=tabs.map(function(t){return '<button class="'+(t==tab?"on":"")+'" data-t="'+t+'">'+(t=="All"?"Library ("+lib.length+")":t)+'</button>'}).join("");
+ var srcs=["All"].concat(lib.map(function(g){return g[1]}).filter(function(v,i,a){return a.indexOf(v)==i}));
+ $("chips").innerHTML=lib.length&&tab!="Stats"?srcs.map(function(s){return '<button class="chip '+(s==filt?"on":"")+'" data-s="'+s+'">'+s+'</button>'}).join(""):"";
+ var l=list(),m=$("main");if(tab=="Stats"&&lib.length){m.innerHTML=statsHTML();return}
+ if(!lib.length){m.innerHTML='<div class="empty"><h2>Your library is empty</h2><p>Freeplay looks through your whole PC, including every game store and any folder, and adds each game it finds so you can start it from here.</p><button class="play" id="go">Scan this PC</button></div>';$("go").onclick=scan;return}
+ if(!l.length){m.innerHTML='<div class="empty"><h2>Nothing here yet</h2><p>'+(tab=="Favorites"?"Press F on a game to add it to Favorites.":tab=="Recent"?"Games you play will show up here.":"No games match this filter.")+'</p></div>';return}
+ foc=Math.min(foc,l.length-1);var g=l[foc];
+ document.documentElement.style.setProperty("--h1",g[2]);document.documentElement.style.setProperty("--h2",g[3]);
+ m.innerHTML='<section class="hero"><h1>'+g[0]+'</h1><p class="meta">'+g[1]+' · '+g[4]+' hours played</p><div class="acts"><button class="play" id="p">Play</button><button class="fav" id="f">'+(fav[g[0]]?"Remove favorite":"Add to favorites")+'</button></div></section><div class="row" id="row">'+l.map(function(x,i){return '<button class="card'+(i==foc?" f":"")+'" data-i="'+i+'" style="--a:'+x[2]+';--b:'+x[3]+'">'+(fav[x[0]]?'<span class="star">★</span>':"")+'<b>'+x[0]+'</b><small>'+x[1]+'</small></button>'}).join("")+'</div>';
+ $("p").onclick=function(){play(g)};$("f").onclick=function(){togFav(g)};
+ var c=document.querySelector(".card.f");if(c)c.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"})}
+function togFav(g){fav[g[0]]=!fav[g[0]];save();render()}
+function play(g){recent=[g[0]].concat(recent.filter(function(n){return n!=g[0]}));launches[g[0]]=(launches[g[0]]||0)+1;var o=$("ov");
+ o.innerHTML='<h2>Starting '+g[0]+'</h2><div class="log">Launching through '+g[1]+'</div><div class="bar"><i id="pb"></i></div>';o.classList.add("on");
+ setTimeout(function(){$("pb").style.width="100%"},30);
+ window.api.launch({name:g[0],target:g[5]||""}).then(function(r){
+  if(r.ok){setTimeout(function(){o.classList.remove("on");render()},1800);return}
+  o.innerHTML='<h2>Could not start '+g[0]+'</h2><div class="log">'+esc(r.error||"Unknown error")+'</div><button class="fav" id="cl">Back to library</button>';$("cl").onclick=function(){o.classList.remove("on");render()};$("cl").focus()})}
+function scan(){var o=$("ov");
+ o.innerHTML='<h2>Scanning this PC</h2><div class="log">Checking game stores and common folders. This can take a minute.</div><div class="bar"><i style="width:60%"></i></div>';o.classList.add("on");
+ window.api.scan(S.folders).then(function(r){
+  var old={};lib.forEach(function(g){old[g[0]]=g});
+  var found=r.games.map(function(x){var n=esc(x.name),h=hs(n,360),p=old[n];return [n,x.source,h,(h+60)%360,p?p[4]:0,x.target,"s"]});
+  var keep=lib.filter(function(g){return g[6]=="m"&&!found.some(function(f){return f[0]==g[0]})});
+  lib=found.concat(keep);save();tab="All";filt="All";foc=0;
+  o.innerHTML='<h2>Found '+lib.length+' games</h2><div class="log">'+(lib.length?"They are now in your library.":"No games found. Add a folder in your profile settings, or use Add game.")+'</div><button class="play" id="ok">Open library</button>';
+  $("ok").onclick=function(){o.classList.remove("on");render()};$("ok").focus()
+ }).catch(function(x){o.innerHTML='<h2>Scan failed</h2><div class="log">'+esc((x&&x.message)||x)+'</div><button class="fav" id="ok">Close</button>';$("ok").onclick=function(){o.classList.remove("on")}})}
+document.addEventListener("click",function(e){var c=e.target.closest(".card"),t=e.target.closest("[data-t]"),s=e.target.closest("[data-s]");
+ if(c){var n=+c.dataset.i;if(n==foc){play(list()[n])}else{foc=n;render()}}
+ if(t){tab=t.dataset.t;foc=0;render()}if(s){filt=s.dataset.s;foc=0;render()}});
+$("scanBtn").onclick=scan;
+document.addEventListener("keydown",function(e){if(e.key=="Escape"){$("st").classList.remove("on");return}if(document.querySelector(".ov.on"))return;var l=list();
+ if(e.key=="ArrowRight"&&foc<l.length-1){foc++;render()}
+ else if(e.key=="ArrowLeft"&&foc>0){foc--;render()}
+ else if(e.key=="Enter"&&l[foc]&&document.activeElement.tagName!="BUTTON"){play(l[foc])}
+ else if((e.key=="f"||e.key=="F")&&l[foc]){togFav(l[foc])}
+ else if(e.key=="s"||e.key=="S"){scan()}});
+var PROV=["Google","Facebook","Steam","Epic Games","Microsoft","Apple"],
+FONTS={"Sora":"Sora","Space Grotesk":"'Space Grotesk'","Playfair Display":"'Playfair Display',serif","Space Mono":"'Space Mono',monospace"},
+BGS={auto:"Match game",midnight:"Midnight",aurora:"Aurora",sunset:"Sunset",forest:"Forest",custom:"My picture"},
+COLS=[220,160,35,330,280,0],
+SRC=["Steam","Epic Games","GOG","EA app","Ubisoft Connect","Xbox app","Riot Games","Standalone","Other"],
+S={name:"Player",color:220,font:"Sora",bg:"auto",acct:"",img:"",bgImg:"",friends:[],code:"",folders:[]};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function save(){try{localStorage.setItem("fp",JSON.stringify({S:S,lib:lib,fav:fav}))}catch(e){}}
+function load(){try{var d=JSON.parse(localStorage.getItem("fp")||"null");if(d){S=Object.assign(S,d.S||{});if(!Array.isArray(S.friends))S.friends=[];if(!Array.isArray(S.folders))S.folders=[];lib=d.lib||[];fav=d.fav||{}}}catch(e){}}
+function apply(){document.body.className="t-"+S.bg;document.documentElement.style.setProperty("--font",FONTS[S.font]||"Sora");
+ var p=$("prof");p.textContent=S.img?"":(S.name.trim().charAt(0)||"P").toUpperCase();p.style.background=S.img?"url("+S.img+") center/cover":"hsl("+S.color+" 65% 45%)";
+ document.documentElement.style.setProperty("--bgimg",S.bgImg?"url("+S.bgImg+")":"none");$("fBtn").textContent="Friends ("+S.friends.length+")"}
+function openSet(){
+ var pv=PROV.map(function(n){return '<button class="pv" disabled title="Coming soon" style="opacity:.5;cursor:not-allowed">'+n+'</button>'}).join("");
+ var sw=COLS.map(function(c){return '<button data-c="'+c+'" class="'+(S.color==c?"on":"")+'" style="background:hsl('+c+' 65% 45%)" aria-label="Avatar colour"></button>'}).join("");
+ var fo=Object.keys(FONTS).map(function(f){return '<button data-f="'+f+'" class="'+(S.font==f?"on":"")+'" style="font-family:'+FONTS[f]+'">'+f+'</button>'}).join("");
+ var bg=Object.keys(BGS).filter(function(b){return b!="custom"||S.bgImg}).map(function(b){return '<button data-b="'+b+'" class="'+(S.bg==b?"on":"")+'">'+BGS[b]+'</button>'}).join("");
+ $("st").innerHTML='<div class="panel"><h2>Profile and settings</h2><label>Display name<input id="nm" maxlength="20" value="'+esc(S.name)+'"></label><div class="lbl">Avatar colour</div><div class="sw">'+sw+'</div><div class="opts"><button data-u="avatar">Choose picture from PC</button>'+(S.img?'<button data-u="avatar-x">Remove picture</button>':'')+'</div><div class="lbl">Extra folders to scan ('+S.folders.length+')</div><div class="opts"><button data-u="folder">Add folder</button>'+(S.folders.length?'<button data-u="folder-x">Clear</button>':'')+'</div><div class="lbl">Account</div>'+
+ (S.acct?'<p class="note">Signed in with '+S.acct+' (demo). <button class="lnk" id="so">Sign out</button></p>':'<p class="note">Account sign-in is coming soon. Your library and settings are stored on this PC.</p>')+
+ '<div class="pvs">'+pv+'</div><div class="lbl">Font</div><div class="opts">'+fo+'</div><div class="lbl">Background</div><div class="opts">'+bg+'</div><div class="opts"><button data-u="bg">Choose picture from PC</button>'+(S.bgImg?'<button data-u="bg-x">Remove picture</button>':'')+'</div><button class="play" id="sd">Done</button></div>';
+ $("st").classList.add("on")}
+function openAdd(){
+ $("st").innerHTML='<div class="panel"><h2>Add a game</h2><label>Game name<input id="an" maxlength="40"></label><label>Installed from<select id="as">'+SRC.map(function(s){return '<option>'+s+'</option>'}).join("")+'</select></label><label>Game file (.exe) or folder<input id="ap" placeholder="C:\\Games\\MyGame\\game.exe"></label><label>Hours already played<input id="ah" type="number" min="0" max="99999" value="0"></label><p class="note" id="ae"></p><div class="acts"><button class="play" id="aa">Add to library</button><button class="fav" id="ac">Cancel</button></div></div>';
+ $("st").classList.add("on");$("an").focus();$("ap").readOnly=true;$("ap").placeholder="Click to choose the game .exe";$("ap").onclick=function(){var el=this;window.api.pickExe().then(function(p){if(p){el.value=p;if(!$("an").value)$("an").value=p.split(/[\\/]/).pop().replace(/\.exe$/i,"")}})}}
+function addGame(){var n=$("an").value.trim();
+ if(!n){$("ae").textContent="Enter the game name to continue.";return}
+ if(lib.some(function(g){return g[0]==esc(n)})){$("ae").textContent="This game is already in your library.";return}
+ var h=0;for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))%360;
+ lib.push([esc(n),$("as").value,h,(h+60)%360,Math.max(0,Math.round(+$("ah").value||0)),$("ap").value.trim(),"m"]);
+ tab="All";filt="All";foc=lib.length-1;save();$("st").classList.remove("on");render()}
+function statsHTML(){var tot=0,by={};lib.forEach(function(g){tot+=g[4];by[g[1]]=(by[g[1]]||0)+g[4]});
+ var top=lib.slice().sort(function(a,b){return b[4]-a[4]}),mx=Math.max(top[0][4],1);
+ var ks=Object.keys(by).sort(function(a,b){return by[b]-by[a]}),kx=Math.max(by[ks[0]],1);
+ var nf=lib.filter(function(g){return fav[g[0]]}).length,nl=0;for(var k in launches)nl+=launches[k];
+ function bar(n,v,m,h){return '<div class="br"><span>'+n+'</span><div><i style="width:'+(v/m*100)+'%;background:hsl('+h+' 70% 55%)"></i></div><em>'+Math.round(v*10)/10+' h</em></div>'}
+ return '<div class="stats"><div class="kp"><div><b>'+lib.length+'</b><span>Games</span></div><div><b>'+Math.round(tot*10)/10+' h</b><span>Total playtime</span></div><div><b>'+top[0][0]+'</b><span>Most played</span></div><div><b>'+nf+'</b><span>Favorites</span></div><div><b>'+nl+'</b><span>Launched this session</span></div></div><div class="cols"><div><h3>Most played games</h3>'+top.slice(0,8).map(function(g){return bar(g[0],g[4],mx,g[2])}).join("")+'</div><div><h3>Playtime by launcher</h3>'+ks.map(function(s,i){return bar(s,by[s],kx,200+i*25)}).join("")+'</div></div></div>'}
+$("addBtn").onclick=openAdd;$("prof").onclick=openSet;
+$("st").addEventListener("click",function(e){var b=e.target.closest("button");
+ if(e.target===$("st")){$("st").classList.remove("on");return}if(!b)return;
+ if(b.dataset.c){S.color=+b.dataset.c}else if(b.dataset.f){S.font=b.dataset.f}else if(b.dataset.b){S.bg=b.dataset.b}else if(b.dataset.p){S.acct=b.dataset.p}
+ else if(b.id=="so"){S.acct=""}else if(b.dataset.u){var u=b.dataset.u;if(u=="folder"){window.api.pickFolder().then(function(p){if(p&&S.folders.indexOf(p)<0){S.folders.push(p);save();openSet()}});return}if(u=="folder-x"){S.folders=[];save();openSet();return}if(u=="avatar"||u=="bg"){pick=u;$("fi").value="";$("fi").click();return}if(u=="avatar-x"){S.img=""}else{S.bgImg="";if(S.bg=="custom")S.bg="auto"}}
+ else if(b.id=="sd"||b.id=="ac"||b.id=="fd"){$("st").classList.remove("on");return}else if(b.id=="aa"){addGame();return}else if(b.id=="fa"){addFriend();return}else if(b.id=="cc"){copyCode();return}else if(b.dataset.rf){S.friends.splice(+b.dataset.rf,1);save();apply();openFriends();return}else return;
+ save();apply();openSet()});
+document.addEventListener("input",function(e){if(e.target.id=="nm"){S.name=e.target.value;save();apply()}});
+var pick="";
+function hs(n,m){var h=0;for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))%m;return h}
+function stat(n){return"Saved on this PC"}
+function openFriends(){
+ if(!S.code){S.code="FP-"+Math.random().toString(36).slice(2,6).toUpperCase();save()}
+ var fl=S.friends.length?S.friends.map(function(f,i){return '<div class="fr"><span class="fa" style="background:hsl('+hs(f,360)+' 60% 45%)">'+f.charAt(0).toUpperCase()+'</span><div><b>'+f+'</b><small>'+stat(f)+'</small></div><button class="lnk" data-rf="'+i+'">Remove</button></div>'}).join(""):'<p class="note">No friends yet. Add someone by username or friend code.</p>';
+ $("st").innerHTML='<div class="panel"><h2>Friends</h2><div class="lbl">Your friend code</div><div class="code"><b>'+S.code+'</b><button class="lnk" id="cc">Copy</button></div><label>Add a friend<input id="fn" maxlength="20" placeholder="Username or friend code"></label><p class="note" id="fe"></p><button class="play" id="fa">Add friend</button><div class="lbl">Your friends ('+S.friends.length+')</div>'+fl+'<p class="note">Demo: friends and their status are simulated in this preview.</p><button class="fav" id="fd">Close</button></div>';
+ $("st").classList.add("on");$("fn").focus()}
+function addFriend(){var n=$("fn").value.trim();
+ if(n.length<2){$("fe").textContent="Enter at least 2 characters.";return}
+ var e=esc(n);
+ if(e.toLowerCase()==esc(S.name).toLowerCase()||e.toUpperCase()==S.code){$("fe").textContent="That is you. Share your friend code instead.";return}
+ if(S.friends.some(function(f){return f.toLowerCase()==e.toLowerCase()})){$("fe").textContent=n+" is already your friend.";return}
+ S.friends.push(e);save();apply();openFriends()}
+function copyCode(){try{navigator.clipboard.writeText(S.code).then(function(){$("cc").textContent="Copied"},function(){$("cc").textContent="Copy not available"})}catch(e){$("cc").textContent="Copy not available"}}
+function readImg(f,kind){if(!f||f.type.indexOf("image/")!=0)return;var r=new FileReader();
+ r.onload=function(){var im=new Image();im.onload=function(){var c=document.createElement("canvas"),x=c.getContext("2d");
+  if(kind=="avatar"){var s=Math.min(im.width,im.height);c.width=c.height=192;x.drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,192,192)}
+  else{var k=Math.min(1,1280/im.width);c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);x.drawImage(im,0,0,c.width,c.height)}
+  var d=c.toDataURL("image/jpeg",.78);if(kind=="avatar"){S.img=d}else{S.bgImg=d;S.bg="custom"}
+  save();apply();if($("st").classList.contains("on"))openSet()};im.src=r.result};r.readAsDataURL(f)}
+$("fBtn").onclick=openFriends;
+$("fi").addEventListener("change",function(){readImg(this.files[0],pick)});
+document.addEventListener("keydown",function(e){if(e.key=="Enter"&&e.target.id=="fn")addFriend()});
+window.api.onPlayed(function(r){var g=lib.find(function(x){return x[0]==r.name});if(g){g[4]=Math.round((g[4]+r.hours)*10)/10;save();render()}});
+load();apply();render();if(!lib.length)scan();
+</script>
+</body>
+</html>
